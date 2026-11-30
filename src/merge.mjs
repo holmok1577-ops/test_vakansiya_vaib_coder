@@ -89,7 +89,7 @@ function findSharedContacts(records) {
   return shared;
 }
 
-export function mergeData(crmItems, erpItems) {
+export function mergeData(crmItems, erpItems, options = {}) {
   const fetched = crmItems.length + erpItems.length;
   const normalized = [
     ...crmItems.map(item => toRecord(item, "crm")),
@@ -98,6 +98,7 @@ export function mergeData(crmItems, erpItems) {
   const records = normalized.filter(record => !record.spam && (record.phones.length || record.emails.length));
   const recordsDropped = fetched - records.length;
   const sharedContacts = findSharedContacts(records);
+  options.onSharedContacts?.([...sharedContacts].sort());
 
   for (const record of records) {
     record.phones = record.phones.filter(value => !sharedContacts.has(value));

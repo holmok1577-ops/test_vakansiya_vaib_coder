@@ -22,8 +22,10 @@ async function fetchAll(source) {
 }
 
 const [crm, erp] = await Promise.all([fetchAll("crm"), fetchAll("erp")]);
-const result = mergeData(crm, erp);
+let sharedContacts = [];
+const result = mergeData(crm, erp, { onSharedContacts: contacts => { sharedContacts = contacts; } });
 await mkdir("public", { recursive: true });
 await writeFile("public/result.json", `${JSON.stringify(result, null, 2)}\n`);
+await writeFile("public/traps.json", `${JSON.stringify(sharedContacts, null, 2)}\n`);
 await writeFile("public/index.html", "<!doctype html><meta charset=utf-8><title>CRM + 1C merge</title><a href=\"result.json\">result.json</a>\n");
-console.log(JSON.stringify(result.stats));
+console.log(JSON.stringify({ stats: result.stats, shared_contacts: sharedContacts }));
