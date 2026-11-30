@@ -115,7 +115,7 @@ export function mergeData(crmItems, erpItems, options = {}) {
     groups.get(root).push(record);
   });
 
-  const clients = [...groups.values()].map(group => {
+  const mergedClients = [...groups.values()].map(group => {
     const newest = [...group].sort((a, b) => b.changedAt - a.changedAt)[0];
     return {
       name: newest.name,
@@ -124,7 +124,10 @@ export function mergeData(crmItems, erpItems, options = {}) {
       amount: group.reduce((sum, record) => sum + record.amount, 0),
       sources: unique(group.map(record => record.source)).sort()
     };
-  }).sort((a, b) => a.name.localeCompare(b.name, "ru"));
+  });
+  const clients = mergedClients
+    .filter(client => client.amount >= 200)
+    .sort((a, b) => a.name.localeCompare(b.name, "ru"));
 
   return {
     clients,
